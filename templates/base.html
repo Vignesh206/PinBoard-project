@@ -1,0 +1,66 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PinBoard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg app-nav sticky-top">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand brand-mark" href="{% url 'posts:home' %}">
+                <span class="brand-dot">P</span>
+                <span class="brand-word">PinBoard</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="nav-pills me-lg-3 mt-3 mt-lg-0">
+                    <a class="nav-chip active" href="{% url 'posts:home' %}">Home</a>
+                    {% if user.is_authenticated %}
+                        <a class="nav-chip" href="{% url 'posts:create' %}">Create</a>
+                    {% endif %}
+                </div>
+                <form class="d-flex flex-grow-1 my-3 my-lg-0 search-form" action="{% url 'posts:home' %}" method="get">
+                    <span class="search-icon">⌕</span>
+                    <input class="form-control" type="search" name="q" value="{{ query|default:'' }}" placeholder="Search">
+                </form>
+                <div class="d-flex gap-2 align-items-center ms-lg-3">
+                    {% if user.is_authenticated %}
+                        <a class="icon-btn" href="{% url 'posts:create' %}" title="Upload">+</a>
+                        <a class="profile-pill" href="{% url 'posts:profile' user.username %}" title="Profile">
+                            {{ user.username|first|upper }}
+                        </a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="icon-btn icon-btn-wide" type="submit">Logout</button>
+                        </form>
+                    {% else %}
+                        <a class="btn btn-dark rounded-pill px-3" href="{% url 'login' %}">Login</a>
+                        <a class="btn btn-light rounded-pill px-3" href="{% url 'accounts:register' %}">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-3 px-md-4 py-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/infinite-scroll.js' %}?v=3"></script>
+</body>
+</html>

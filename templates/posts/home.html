@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | PinBoard{% endblock %}
+
+{% block content %}
+<div class="feed-heading d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 mb-1">Discover ideas</h1>
+        {% if query %}
+            <p class="text-muted mb-0">Results for "{{ query }}"</p>
+        {% else %}
+            <p class="text-muted mb-0">Fresh saves, ideas, and visual inspiration</p>
+        {% endif %}
+    </div>
+</div>
+
+<section class="category-strip" aria-label="Browse categories">
+    <a class="category-chip {% if not selected_category %}active{% endif %}" href="{% url 'posts:home' %}{% if query %}?q={{ query }}{% endif %}">
+        All
+    </a>
+    {% for value, label in categories %}
+        <a
+            class="category-chip {% if selected_category == value %}active{% endif %}"
+            href="?category={{ value }}{% if query %}&q={{ query }}{% endif %}"
+        >
+            {{ label }}
+        </a>
+    {% endfor %}
+</section>
+
+{% if posts %}
+    <div
+        class="masonry-grid"
+        id="post-grid"
+        data-next-page="{% if page_obj.has_next %}{{ page_obj.next_page_number }}{% endif %}"
+        data-query="{{ query }}"
+        data-category="{{ selected_category }}"
+        data-loop="true"
+    >
+        {% include 'posts/_post_cards.html' %}
+    </div>
+
+    <div class="text-center py-4 d-none" id="scroll-loader">
+        <div class="spinner-border text-danger" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    <div class="text-center py-3">
+        <button class="load-more-btn d-none" id="load-more-btn" type="button">Load more</button>
+    </div>
+    <div id="scroll-sentinel" class="scroll-sentinel"></div>
+{% else %}
+    <section class="empty-state text-center py-5">
+        <h2 class="h4">No posts yet</h2>
+        <p class="text-muted">Upload the first image and start the board.</p>
+        {% if user.is_authenticated %}
+            <a class="btn btn-danger rounded-pill px-4" href="{% url 'posts:create' %}">Upload a post</a>
+        {% else %}
+            <a class="btn btn-danger rounded-pill px-4" href="{% url 'accounts:register' %}">Create an account</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

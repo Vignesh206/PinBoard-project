@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | PinBoard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-11">
+        <div class="detail-layout">
+            <div class="detail-image-wrap">
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="detail-image">
+            </div>
+            <div class="detail-content">
+                <div class="detail-toolbar">
+                    <form method="post" action="{% url 'posts:like' post.pk %}">
+                        {% csrf_token %}
+                        <button class="detail-icon-btn" type="submit">♡ {{ post.like_count }}</button>
+                    </form>
+                    <form method="post" action="{% url 'posts:save' post.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-danger rounded-pill px-4" type="submit">Save</button>
+                    </form>
+                </div>
+                <span class="detail-category">{{ post.get_category_display }}</span>
+                <h1 class="detail-title">{{ post.title }}</h1>
+                <p class="detail-description">{{ post.description|linebreaksbr }}</p>
+                <div class="creator-row">
+                    <a class="creator-link" href="{% url 'posts:profile' post.author.username %}">
+                        <span class="avatar-circle">{{ post.author.username|first|upper }}</span>
+                        <span>
+                            <strong>@{{ post.author.username }}</strong>
+                            <small>Created this pin</small>
+                        </span>
+                    </a>
+                    <a class="btn btn-dark rounded-pill px-4" href="{% url 'posts:profile' post.author.username %}">View</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

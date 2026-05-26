@@ -1,0 +1,30 @@
+{% for post in posts %}
+    <article class="pin-card">
+        <a class="pin-media" href="{{ post.get_absolute_url }}">
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="pin-image">
+            <span class="pin-overlay"></span>
+            <span class="pin-save-pill">Open</span>
+            <span class="pin-category">{{ post.get_category_display }}</span>
+        </a>
+        <div class="pin-meta">
+            <div class="min-w-0">
+                <h2 class="pin-title">{{ post.title }}</h2>
+                <a class="pin-author" href="{% url 'posts:profile' post.author.username %}">
+                    @{{ post.author.username }}
+                </a>
+            </div>
+            <div class="pin-actions">
+                <form method="post" action="{% url 'posts:like' post.pk %}" title="Like">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="round-action" type="submit">♡ {{ post.like_count }}</button>
+                </form>
+                <form method="post" action="{% url 'posts:save' post.pk %}" title="Save">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="round-action" type="submit">＋</button>
+                </form>
+            </div>
+        </div>
+    </article>
+{% endfor %}
